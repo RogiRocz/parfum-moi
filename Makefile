@@ -1,4 +1,4 @@
-.PHONY: up up-back down restart logs ps uv uv-init uv-add uv-add-dev uv-rm uv-sync manage migrate makemigrations seed seed-local test bun bun-init bun-add sh-back sh-front sh-db
+.PHONY: up init watch down restart logs ps uv uv-init uv-add uv-add-dev uv-rm uv-sync manage migrate makemigrations seed seed-local test bun bun-init bun-add sh-back sh-front sh-db
 
 USER_ID := $(shell id -u):$(shell id -g)
 
@@ -12,13 +12,15 @@ RUN_FRONT  = docker compose run --rm --no-deps --user $(USER_ID) -e BUN_INSTALL_
 ARGS = $(filter-out $@,$(MAKECMDGOALS))
 
 # --- Orquestração Docker Compose ---
+init:
+	docker compose run --rm --no-deps --user root backend mkdir -p /app/.venv /tmp/uv-cache && \
+	docker compose run --rm --no-deps --user root backend chown -R $(USER_ID) /app/.venv /tmp/uv-cache
+	docker compose run --rm --no-deps --user root frontend mkdir -p /app/node_modules && \
+	docker compose run --rm --no-deps --user root frontend chown -R $(USER_ID) /app/node_modules
+
 up:
 	docker compose up -d
 	@echo "API: http://localhost:8000  |  Frontend: http://localhost:8080"
-
-up-back:
-	docker compose up -d --no-deps backend
-	@echo "API: http://localhost:8000"
 
 down:
 	docker compose down
@@ -31,6 +33,10 @@ logs:
 
 ps:
 	docker compose ps
+
+watch:
+	docker compose up -d --watch
+	@echo "API: http://localhost:8000  |  Frontend: http://localhost:8080"
 
 # --- Atalhos do UV (Backend) ---
 uv-init:
