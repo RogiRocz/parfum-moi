@@ -1,0 +1,28 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[codz]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# Testing & linters
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Django local files
+*.sqlite3
+*.sqlite3-journal
+/media/
+/staticfiles/
+
+# Environment variables (ignora texto claro, permite SOPS criptografado)
+.env
+.env.*
+!.env.example
+!.env.enc
+!.env.*.enc
