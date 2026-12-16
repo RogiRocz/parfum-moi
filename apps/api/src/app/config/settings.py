@@ -41,6 +41,8 @@ DEBUG = os.environ.get("DJANGO_DEBUG", "True").lower() == "true"
 
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,api,testserver")
 
+AUTH_USER_MODEL = "app.BaseUser"
+
 
 # Application definition
 
@@ -96,6 +98,8 @@ REST_FRAMEWORK = {
         "rest_framework.permissions.IsAuthenticated",
     ],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "DEFAUT_PAGINATION_CLASS": "pagination.DefaultMetaPagination",
+    "PAGE_SIZE": 20,
 }
 
 REST_AUTH = {
