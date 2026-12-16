@@ -1,0 +1,52 @@
+from __future__ import annotations
+
+from enum import StrEnum
+
+
+class ErrorCode(StrEnum):
+    # Genéricos / Sistema
+    INTERNAL_SERVER_ERROR = "internal_server_error"
+    BAD_REQUEST = "bad_request"
+    VALIDATION_ERROR = "validation_error"
+    NOT_FOUND = "not_found"
+    METHOD_NOT_ALLOWED = "method_not_allowed"
+    CONFLICT = "conflict"
+    UNPROCESSABLE_ENTITY = "unprocessable_entity"
+    TOO_MANY_REQUESTS = "too_many_requests"
+
+    # Autenticação e Autorização
+    AUTHENTICATION_FAILED = "authentication_failed"
+    NOT_AUTHENTICATED = "not_authenticated"
+    TOKEN_EXPIRED = "token_expired"
+    TOKEN_INVALID = "token_invalid"
+    PERMISSION_DENIED = "permission_denied"
+    ACCOUNT_INACTIVE = "account_inactive"
+
+    # Regras de Negócio / Domínio
+    RESOURCE_ALREADY_EXISTS = "resource_already_exists"
+    INVALID_STATE_TRANSITION = "invalid_state_transition"
+    BUSINESS_RULE_VIOLATION = "business_rule_violation"
+    EXTERNAL_SERVICE_UNAVAILABLE = "external_service_unavailable"
+
+
+class ErrorMessage(StrEnum):
+    INTERNAL_SERVER_ERROR = "Ocorreu um erro interno inesperado no servidor."
+    BAD_REQUEST = "A requisição enviada é inválida."
+    VALIDATION_ERROR = "Um ou mais campos falharam na validação."
+    NOT_FOUND = "O recurso solicitado não foi encontrado."
+    METHOD_NOT_ALLOWED = "Método HTTP não permitido para este endpoint."
+    CONFLICT = "Conflito com o estado atual do recurso."
+    UNPROCESSABLE_ENTITY = "Não foi possível processar a entidade informada."
+    TOO_MANY_REQUESTS = "Muitas requisições em um curto período. Tente novamente mais tarde."
+
+    AUTHENTICATION_FAILED = "Credenciais inválidas."
+    NOT_AUTHENTICATED = "Autenticação necessária para acessar este recurso."
+    TOKEN_EXPIRED = "O token de acesso expirou."
+    TOKEN_INVALID = "O token de acesso é inválido."
+    PERMISSION_DENIED = "Você não tem permissão para executar esta ação."
+    ACCOUNT_INACTIVE = "Esta conta de usuário está desativada."
+
+    RESOURCE_ALREADY_EXISTS = "Já existe um registro com os dados informados."
+    INVALID_STATE_TRANSITION = "A transição de estado solicitada não é permitida."
+    BUSINESS_RULE_VIOLATION = "A operação viola uma regra de negócio."
+    EXTERNAL_SERVICE_UNAVAILABLE = "Um serviço externo está temporariamente indisponível."
