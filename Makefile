@@ -1,80 +1,96 @@
-COMPOSE = docker compose
+.PHONY: up up-back down restart logs ps uv uv-init uv-add uv-add-dev uv-rm uv-sync manage migrate makemigrations seed seed-local test bun bun-init bun-add sh-back sh-front sh-db
 
-.PHONY: up down restart logs ps uv uv-add uv-rm uv-sync manage migrate makemigrations bun bun-add sh-back sh-front sh-db
+USER_ID := $(shell id -u):$(shell id -g)
+
+# Atalhos de configuração do usuário
+EXEC_BACK = docker compose exec --user $(USER_ID) -e UV_CACHE_DIR=/tmp/uv-cache backend
+RUN_BACK  = docker compose run --rm --no-deps --user $(USER_ID) -e UV_CACHE_DIR=/tmp/uv-cache backend
+EXEC_FRONT = docker compose exec --user $(USER_ID) -e BUN_INSTALL_CACHE_DIR=/tmp/bun-cache frontend
+RUN_FRONT  = docker compose run --rm --no-deps --user $(USER_ID) -e BUN_INSTALL_CACHE_DIR=/tmp/bun-cache frontend
 
 # Captura argumentos extras passados após o comando (ex: make uv-add fastapi)
 ARGS = $(filter-out $@,$(MAKECMDGOALS))
 
 # --- Orquestração Docker Compose ---
 up:
-	$(COMPOSE) up -d
+	docker compose up -d
 	@echo "API: http://localhost:8000  |  Frontend: http://localhost:8080"
 
+up-back:
+	docker compose up -d --no-deps backend
+	@echo "API: http://localhost:8000"
+
 down:
-	$(COMPOSE) down
+	docker compose down
 
 restart:
-	$(COMPOSE) restart
+	docker compose restart
 
 logs:
-	$(COMPOSE) logs -f
+	docker compose logs -f
 
 ps:
-	$(COMPOSE) ps
+	docker compose ps
 
 # --- Atalhos do UV (Backend) ---
-# Ex: make uv-add django-ninja httpx
-uv-add:
-	$(COMPOSE) exec backend uv add $(ARGS)
+uv-init:
+	$(RUN_BACK) uv init $(ARGS)
 
-# Ex: make uv-rm httpx
+uv-add:
+	$(RUN_BACK) uv add $(ARGS)
+
+uv-add-dev:
+	$(RUN_BACK) uv add --dev $(ARGS)
+
 uv-rm:
-	$(COMPOSE) exec backend uv remove $(ARGS)
+	$(RUN_BACK) uv remove $(ARGS)
 
 uv-sync:
-	$(COMPOSE) exec backend uv sync
+	$(RUN_BACK) uv sync
 
 # Passa qualquer subcomando direto para o uv (Ex: make uv run pytest)
 uv:
-	$(COMPOSE) exec backend uv $(ARGS)
+	$(RUN_BACK) uv $(ARGS)
 
 # --- Atalhos do Django (Backend) ---
 # Ex: make manage createsuperuser  ou  make manage startapp users
 manage:
-	$(COMPOSE) exec backend uv run python manage.py $(ARGS)
+	$(EXEC_BACK) uv run python manage.py $(ARGS)
 
 migrate:
-	$(COMPOSE) exec backend uv run python manage.py migrate
+	$(EXEC_BACK) uv run python manage.py migrate
 
 makemigrations:
-	$(COMPOSE) exec backend uv run python manage.py makemigrations $(ARGS)
+	$(EXEC_BACK) uv run python manage.py makemigrations $(ARGS)
 
 seed:
-	$(COMPOSE) exec api python manage.py seed
+	$(EXEC_BACK) uv run python manage.py seed
 
 seed-local:
 	cd apps/api && uv run python manage.py migrate && uv run python manage.py seed
 
-test: # Preciso criar os arquivos de testes
+test:
+	$(RUN_BACK) uv run pytest $(ARGS)
 
 # --- Atalhos do Bun (Frontend) ---
-# Ex: make bun-add lucide-react
+bun-init:
+	$(RUN_FRONT) bun init $(ARGS)
+
 bun-add:
-	$(COMPOSE) exec frontend bun add $(ARGS)
+	$(RUN_FRONT) bun add $(ARGS)
 
-# Passa qualquer subcomando direto para o bun (Ex: make bun test)
 bun:
-	$(COMPOSE) exec frontend bun $(ARGS)
+	$(EXEC_FRONT) bun $(ARGS)
 
-# --- Acesso rápido aos terminais ---
+# --- Acesso rápido aos terminais (como root para inspeção/sistema) ---
 sh-back:
-	$(COMPOSE) exec backend bash
+	docker compose exec backend bash
 
 sh-front:
-	$(COMPOSE) exec frontend sh
+	docker compose exec frontend sh
 
 sh-db:
-	$(COMPOSE) exec postgres psql -U $${POSTGRES_USER} -d $${POSTGRES_DB}
+	docker compose exec postgres psql -U $${POSTGRES_USER} -d $${POSTGRES_DB}
 
 # Evita que o Make reclame dos argumentos extras como alvos inexistentes
 %:
