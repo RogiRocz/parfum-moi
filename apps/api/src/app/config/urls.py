@@ -14,9 +14,19 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
+
 from django.contrib import admin
-from django.urls import path
+from django.http.response import JsonResponse
+from django.urls import include, path
+
+
+def health(_request):
+    """Simple health endpoint, used by the Docker Compose healthcheck."""
+    return JsonResponse({"status": "ok"})
+
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    path("admin/", admin.site.urls),
+    path("api/health/", health, name="health"),
+    path("api/auth/", include("dj_rest_auth.urls")),
 ]

@@ -128,6 +128,8 @@ CORS_ALLOWED_ORIGINS = env_list(
     "http://localhost:8080,http://127.0.0.1:8080",
 )
 
+CORS_ALLOWED_CREDENTIALS = True
+
 WSGI_APPLICATION = "app.config.wsgi.application"
 
 # Database
