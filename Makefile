@@ -55,19 +55,19 @@ uv:
 # --- Atalhos do Django (Backend) ---
 # Ex: make manage createsuperuser  ou  make manage startapp users
 manage:
-	$(EXEC_BACK) uv run python manage.py $(ARGS)
+	$(EXEC_BACK) uv run python src/manage.py $(ARGS)
 
 migrate:
-	$(EXEC_BACK) uv run python manage.py migrate
+	$(EXEC_BACK) uv run python src/manage.py migrate
 
 makemigrations:
-	$(EXEC_BACK) uv run python manage.py makemigrations $(ARGS)
+	$(EXEC_BACK) uv run python src/manage.py makemigrations $(ARGS)
 
 seed:
-	$(EXEC_BACK) uv run python manage.py seed
+	$(EXEC_BACK) uv run python src/manage.py seed
 
 seed-local:
-	cd apps/api && uv run python manage.py migrate && uv run python manage.py seed
+	cd apps/api && uv run python src/manage.py migrate && uv run python src/manage.py seed
 
 test:
 	$(RUN_BACK) uv run pytest $(ARGS)
