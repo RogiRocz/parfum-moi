@@ -4,6 +4,7 @@ from typing import Any
 
 from django.contrib.auth.models import (
     AbstractBaseUser,
+    Group,
     PermissionsMixin,
 )
 from django.contrib.auth.models import BaseUserManager as DjangoBaseUserManager
@@ -49,9 +50,12 @@ class BaseUserManager(DjangoBaseUserManager["BaseUser"]):
 
 
 class BaseUser(BaseModel, AbstractBaseUser, PermissionsMixin):
+    ROLE_CHOICES = [("admin", "Admin"), ("perfumer", "Perfumer"), ("tester", "Tester")]
+
     first_name = ShortCharField()
     last_name = ShortCharField()
     email = models.EmailField(unique=True)
+    role = models.CharField(max_length=20, choices=ROLE_CHOICES, blank=True)
 
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)
@@ -65,3 +69,11 @@ class BaseUser(BaseModel, AbstractBaseUser, PermissionsMixin):
         abstract = False
         verbose_name = "User"
         verbose_name_plural = "Users"
+
+    def save(self, *args, **kwargs):
+        is_new = self._state.adding
+        super().save(*args, **kwargs)   
+
+        if is_new and self.role:
+            group, _ = Group.objects.get_or_create(name=self.role)
+            self.groups.add(group)
