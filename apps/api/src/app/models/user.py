@@ -50,12 +50,15 @@ class BaseUserManager(DjangoBaseUserManager["BaseUser"]):
 
 
 class BaseUser(BaseModel, AbstractBaseUser, PermissionsMixin):
-    ROLE_CHOICES = [("admin", "Admin"), ("perfumer", "Perfumer"), ("tester", "Tester")]
+    class UserRole(models.TextChoices):
+        ADMIN = "admin", "Admin"
+        PERFUMER = "perfumer", "Perfumer"
+        TESTER = "tester", "Tester"
 
     first_name = ShortCharField()
     last_name = ShortCharField()
     email = models.EmailField(unique=True)
-    role = models.CharField(max_length=20, choices=ROLE_CHOICES, blank=True)
+    role = models.CharField(max_length=20, choices=UserRole.choices, blank=True)
 
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)
@@ -63,16 +66,16 @@ class BaseUser(BaseModel, AbstractBaseUser, PermissionsMixin):
     objects = BaseUserManager()
 
     USERNAME_FIELD = "email"
-    REQUIRED_FIELDS = ["first_name", "last_name"]
+    REQUIRED_FIELDS = ("first_name", "last_name")  # type: ignore[assignment]
 
     class Meta(BaseModel.Meta, AbstractBaseUser.Meta):  # type: ignore[misc]
         abstract = False
-        verbose_name = "User"
-        verbose_name_plural = "Users"
+        verbose_name = "Usuário"
+        verbose_name_plural = "Usuários"
 
     def save(self, *args, **kwargs):
         is_new = self._state.adding
-        super().save(*args, **kwargs)   
+        super().save(*args, **kwargs)
 
         if is_new and self.role:
             group, _ = Group.objects.get_or_create(name=self.role)
