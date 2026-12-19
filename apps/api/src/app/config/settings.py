@@ -111,6 +111,8 @@ REST_AUTH = {
     "JWT_AUTH_SAMESITE": "Lax",
     "JWT_AUTH_RETURN_EXPIRATION": True,
     "TOKEN_MODEL": None,
+    "USER_DETAILS_SERIALIZER": "app.serializers.CustomUserDetailsSerializer",
+    "USER_REGISTER_SERIALIZER": "app.serializers.CustomRegisterSerializer",
 }
 
 SIMPLE_JWT = {
