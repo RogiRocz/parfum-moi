@@ -40,6 +40,7 @@ class BaseUserManager(DjangoBaseUserManager["BaseUser"]):
         extra_fields.setdefault("is_staff", True)
         extra_fields.setdefault("is_superuser", True)
         extra_fields.setdefault("is_active", True)
+        extra_fields.setdefault("role", BaseUser.UserRole.ADMIN)
 
         if extra_fields.get("is_staff") is not True:
             raise ValueError("Superuser precisa ter is_staff=True.")
@@ -80,3 +81,7 @@ class BaseUser(BaseModel, AbstractBaseUser, PermissionsMixin):
         if is_new and self.role:
             group, _ = Group.objects.get_or_create(name=self.role)
             self.groups.add(group)
+
+    def has_app_perm(self, codename: str, obj: Any | None = None) -> bool:
+        perm = codename if "." in codename else f"{self._meta.app_label}.{codename}"
+        return self.has_perm(perm, obj)
