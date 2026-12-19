@@ -1,6 +1,6 @@
 from django.db import models
 
-from app.models.commom.base_model import (
+from app.models.commom.base import (
     BaseModel,
     ChoicesField,
     DecimalField,

@@ -10,7 +10,7 @@ from django.contrib.auth.models import (
 from django.contrib.auth.models import BaseUserManager as DjangoBaseUserManager
 from django.db import models
 
-from app.models.commom.base_model import BaseModel, ShortCharField
+from app.models.commom.base import BaseModel, ShortCharField
 
 
 class BaseUserManager(DjangoBaseUserManager["BaseUser"]):

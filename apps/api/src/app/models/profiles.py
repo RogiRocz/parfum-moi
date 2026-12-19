@@ -1,7 +1,7 @@
 from django.conf import settings
 from django.db import models
 
-from app.models.commom.base_model import BaseModel, ChoicesField, ShortCharField
+from app.models.commom.base import BaseModel, ChoicesField, ShortCharField
 from app.models.commom.choices import AdminDepartment, OlfactorySensitivity, SkinType
 
 
