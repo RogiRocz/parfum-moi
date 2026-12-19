@@ -11,6 +11,7 @@ from django.contrib.auth.models import BaseUserManager as DjangoBaseUserManager
 from django.db import models
 
 from app.models.commom.base import BaseModel, ShortCharField
+from app.models.commom.choices import UserRole
 
 
 class BaseUserManager(DjangoBaseUserManager["BaseUser"]):
@@ -40,7 +41,7 @@ class BaseUserManager(DjangoBaseUserManager["BaseUser"]):
         extra_fields.setdefault("is_staff", True)
         extra_fields.setdefault("is_superuser", True)
         extra_fields.setdefault("is_active", True)
-        extra_fields.setdefault("role", BaseUser.UserRole.ADMIN)
+        extra_fields.setdefault("role", UserRole.ADMIN)
 
         if extra_fields.get("is_staff") is not True:
             raise ValueError("Superuser precisa ter is_staff=True.")
@@ -51,11 +52,6 @@ class BaseUserManager(DjangoBaseUserManager["BaseUser"]):
 
 
 class BaseUser(BaseModel, AbstractBaseUser, PermissionsMixin):
-    class UserRole(models.TextChoices):
-        ADMIN = "admin", "Admin"
-        PERFUMER = "perfumer", "Perfumer"
-        TESTER = "tester", "Tester"
-
     first_name = ShortCharField()
     last_name = ShortCharField()
     email = models.EmailField(unique=True)

@@ -1,6 +1,12 @@
 from django.db import models
 
 
+class UserRole(models.TextChoices):
+    ADMIN = "admin", "Admin"
+    PERFUMER = "perfumer", "Perfumer"
+    TESTER = "tester", "Tester"
+
+
 class SkinType(models.TextChoices):
     OILY = "only", "Oleosa"
     DRY = "dry", "Seca"
@@ -95,11 +101,11 @@ class TimeElapsedHours(models.IntegerChoices):
     TWENTY_FOUR_HOURS = 24, "24 horas"
 
 
-
 class SkinReaction(models.TextChoices):
     NONE = "none", "Padrão"
     MILD_REDNESS = "mild_redness", "Vermelhidão Leve"
     IRRITATION = "irritation", "Irritação"
+
 
 class VolumeML(models.IntegerChoices):
     ML_30 = 30, "30 ml"
@@ -107,10 +113,12 @@ class VolumeML(models.IntegerChoices):
     ML_100 = 100, "100 ml"
     ML_200 = 200, "200 ml"
 
+
 class Audience(models.TextChoices):
     MASCULINE = "masculine", "Masculino"
     FEMININE = "feminine", "Feminino"
     UNISEX = "unisex", "Unissex"
+
 
 class ProductStatus(models.TextChoices):
     PRE_PRODUCTION = "pre_production", "Pré-produção"
