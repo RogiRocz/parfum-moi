@@ -59,6 +59,7 @@ INSTALLED_APPS = [
     "rest_framework_simplejwt",
     "rest_framework_simplejwt.token_blacklist",
     "dj_rest_auth",
+    "app",
 ]
 
 MIDDLEWARE = [
@@ -99,7 +100,7 @@ REST_FRAMEWORK = {
         "app.permissions.HasAppPermission",
     ],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
-    "DEFAUT_PAGINATION_CLASS": "pagination.DefaultMetaPagination",
+    "DEFAULT_PAGINATION_CLASS": "pagination.DefaultMetaPagination",
     "PAGE_SIZE": 20,
 }
 
