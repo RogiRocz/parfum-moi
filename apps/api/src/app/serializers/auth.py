@@ -101,7 +101,7 @@ class CustomUserDetailsSerializer(UserDetailsSerializer, UserProfileMapping):
             ),
             "profile",
         )
-        read_only_fields = (f.name for f in BaseModel._meta.get_fields())
+        read_only_fields = tuple(f.name for f in BaseModel._meta.get_fields())
 
     def get_profile(self, obj: BaseUser) -> dict[str, Any] | None:
         entry = self.get_profile_entry(obj)

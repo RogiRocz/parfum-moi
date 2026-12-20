@@ -6,4 +6,3 @@ class SampleSerializer(BaseModelSerializer):
     class Meta:
         model = Sample
         exclude = FIELDS_TO_IGNORE
-        fields = "__all__"

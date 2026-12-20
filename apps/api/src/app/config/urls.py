@@ -1,6 +1,7 @@
 from django.contrib import admin
 from django.http.response import JsonResponse
 from django.urls import include, path
+from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 from rest_framework.routers import DefaultRouter
 
 from app.views.formula import FormulaViewSet
@@ -35,4 +36,6 @@ urlpatterns = [
     path("api/health/", health, name="health"),
     path("api/auth/", include("dj_rest_auth.urls")),
     path("api/", include(router.urls)),
+    path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
+    path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="docs"),
 ]

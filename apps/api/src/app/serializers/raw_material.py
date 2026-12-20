@@ -6,4 +6,4 @@ class RawMaterialSerializer(BaseModelSerializer):
     class Meta:
         model = RawMaterial
         exclude = FIELDS_TO_IGNORE
-        fields = "__all__"
+        

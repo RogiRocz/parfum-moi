@@ -6,4 +6,4 @@ class ProductSerializer(BaseModelSerializer):
     class Meta:
         model = Product
         exclude = FIELDS_TO_IGNORE
-        fields = "__all__"
+        
