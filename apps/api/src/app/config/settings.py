@@ -59,6 +59,11 @@ INSTALLED_APPS = [
     "rest_framework_simplejwt",
     "rest_framework_simplejwt.token_blacklist",
     "dj_rest_auth",
+    "django.contrib.sites",
+    "allauth",
+    "allauth.account",
+    "allauth.socialaccount",
+    "dj_rest_auth.registration",
     "app",
 ]
 
@@ -71,6 +76,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "allauth.account.middleware.AccountMiddleware",
 ]
 
 ROOT_URLCONF = "app.config.urls"
@@ -90,6 +96,8 @@ TEMPLATES = [
     },
 ]
 
+SITE_ID = 1
+
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
@@ -97,12 +105,18 @@ REST_FRAMEWORK = {
     ],
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
-        "app.permissions.HasAppPermission",
+        "app.commom.permissions.HasAppPermission",
     ],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
-    "DEFAULT_PAGINATION_CLASS": "pagination.DefaultMetaPagination",
+    "DEFAULT_PAGINATION_CLASS": "app.commom.pagination.DefaultMetaPagination",
     "PAGE_SIZE": 20,
 }
+
+# Configuração do django-allauth
+ACCOUNT_USER_MODEL_USERNAME_FIELD = None
+ACCOUNT_EMAIL_REQUIRED = True
+ACCOUNT_USERNAME_REQUIRED = False
+ACCOUNT_AUTHENTICATION_METHOD = "email"
 
 REST_AUTH = {
     "USE_JWT": True,
@@ -113,8 +127,8 @@ REST_AUTH = {
     "JWT_AUTH_SAMESITE": "Lax",
     "JWT_AUTH_RETURN_EXPIRATION": True,
     "TOKEN_MODEL": None,
-    "USER_DETAILS_SERIALIZER": "app.serializers.CustomUserDetailsSerializer",
-    "USER_REGISTER_SERIALIZER": "app.serializers.CustomRegisterSerializer",
+    "USER_DETAILS_SERIALIZER": "app.serializers.auth.CustomUserDetailsSerializer",
+    "REGISTER_SERIALIZER": "app.serializers.auth.CustomRegisterSerializer",
 }
 
 SIMPLE_JWT = {

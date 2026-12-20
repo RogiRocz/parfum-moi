@@ -1,5 +1,5 @@
 from app.commom.permissions import AppPermission
-from app.models.fomula import Formula
+from app.models.formula import Formula
 from app.serializers.formula import FormulaSerializer
 from app.views.commom.base import BaseModelViewSet
 

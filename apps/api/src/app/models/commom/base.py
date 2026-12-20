@@ -30,6 +30,7 @@ class ShortCharField(models.CharField):
     DEFAULT_MAX_LENGTH = 125
 
     if not TYPE_CHECKING:
+
         def __init__(self, *args: Any, **kwargs: Any) -> None:
             kwargs.setdefault("max_length", self.DEFAULT_MAX_LENGTH)
             super().__init__(*args, **kwargs)
@@ -45,6 +46,7 @@ class ChoicesField(models.CharField):
     DEFAULT_MAX_LENGTH = 20
 
     if not TYPE_CHECKING:
+
         def __init__(self, *args: Any, **kwargs: Any) -> None:
             kwargs.setdefault("max_length", self.DEFAULT_MAX_LENGTH)
             kwargs.setdefault("db_index", True)
@@ -56,11 +58,13 @@ class ChoicesField(models.CharField):
             del kwargs["max_length"]
         return name, path, args, kwargs
 
+
 class DecimalField(models.DecimalField):
     DEFAULT_MAX_DIGITS = 10
     DEFAULT_DECIMAL_PLACES = 2
 
     if not TYPE_CHECKING:
+
         def __init__(self, *args: Any, **kwargs: Any) -> None:
             kwargs.setdefault("max_digits", self.DEFAULT_MAX_DIGITS)
             kwargs.setdefault("decimal_places", self.DEFAULT_DECIMAL_PLACES)

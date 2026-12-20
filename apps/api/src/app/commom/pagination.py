@@ -1,11 +1,12 @@
 from collections.abc import Sequence
 
 from django.db.models.query import QuerySet
-from models.commom.queryset_pagination import BasePaginableQuerySet
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
+
+from app.models.commom.queryset_pagination import BasePaginableQuerySet
 
 
 class DefaultMetaPagination(PageNumberPagination):

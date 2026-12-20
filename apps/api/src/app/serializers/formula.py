@@ -1,4 +1,4 @@
-from app.models.fomula import Formula, FormulaIngredient
+from app.models.formula import Formula, FormulaIngredient
 from app.serializers.commom.base import FIELDS_TO_IGNORE, BaseModelSerializer
 
 

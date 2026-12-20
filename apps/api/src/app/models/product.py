@@ -2,7 +2,7 @@ from django.db import models
 
 from app.models.commom.base import BaseModel, ChoicesField, ShortCharField
 from app.models.commom.choices import Audience, ProductStatus, VolumeML
-from app.models.fomula import Formula
+from app.models.formula import Formula
 from app.models.profiles import AdminProfile
 
 

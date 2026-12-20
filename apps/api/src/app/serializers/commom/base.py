@@ -62,7 +62,7 @@ class BaseSerializerLoggingMixin(serializers.BaseSerializer, SerializerLoggingMi
         return representation
 
 
-FIELDS_TO_IGNORE = BaseModel._meta.get_field('id')
+FIELDS_TO_IGNORE = BaseModel._meta.get_field("id")
 
 
 class BaseSerializer(BaseSerializerLoggingMixin, serializers.Serializer):

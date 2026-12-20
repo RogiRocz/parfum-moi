@@ -37,7 +37,9 @@ class ErrorMessage(StrEnum):
     METHOD_NOT_ALLOWED = "Método HTTP não permitido para este endpoint."
     CONFLICT = "Conflito com o estado atual do recurso."
     UNPROCESSABLE_ENTITY = "Não foi possível processar a entidade informada."
-    TOO_MANY_REQUESTS = "Muitas requisições em um curto período. Tente novamente mais tarde."
+    TOO_MANY_REQUESTS = (
+        "Muitas requisições em um curto período. Tente novamente mais tarde."
+    )
 
     AUTHENTICATION_FAILED = "Credenciais inválidas."
     NOT_AUTHENTICATED = "Autenticação necessária para acessar este recurso."
@@ -49,4 +51,6 @@ class ErrorMessage(StrEnum):
     RESOURCE_ALREADY_EXISTS = "Já existe um registro com os dados informados."
     INVALID_STATE_TRANSITION = "A transição de estado solicitada não é permitida."
     BUSINESS_RULE_VIOLATION = "A operação viola uma regra de negócio."
-    EXTERNAL_SERVICE_UNAVAILABLE = "Um serviço externo está temporariamente indisponível."
+    EXTERNAL_SERVICE_UNAVAILABLE = (
+        "Um serviço externo está temporariamente indisponível."
+    )
