@@ -4,6 +4,7 @@ from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
 
 from app.logging.mixins import SerializerLoggingMixin
+from app.models.commom.base import BaseModel
 
 
 class BaseSerializerLoggingMixin(serializers.BaseSerializer, SerializerLoggingMixin):
@@ -59,6 +60,9 @@ class BaseSerializerLoggingMixin(serializers.BaseSerializer, SerializerLoggingMi
             metadata={"encoded_fields": list(representation.keys())},
         )
         return representation
+
+
+FIELDS_TO_IGNORE = BaseModel._meta.get_field('id')
 
 
 class BaseSerializer(BaseSerializerLoggingMixin, serializers.Serializer):
