@@ -12,22 +12,50 @@ from app.models.user import BaseUser
 from app.serializers.commom.base import BaseModelSerializer
 
 
+class UserSerializer(BaseModelSerializer):
+    class Meta:
+        model = BaseUser
+        fields = (
+            *tuple(
+                f.name
+                for f in BaseUser._meta.concrete_fields
+                if f.name
+                not in (
+                    "password",
+                    "is_superuser",
+                    "is_staff",
+                    "last_login",
+                )
+            ),
+        )
+        read_only_fields = fields
+
+
 class TesterProfileSerializer(BaseModelSerializer):
+    user = UserSerializer(read_only=True)
+
     class Meta:
         model = TesterProfile
-        fields = ("skin_type", "olfactory_sensitivity", "known_allergies")
+        fields = ("user", "skin_type", "olfactory_sensitivity", "known_allergies")
 
 
 class PerfumerProfileSerializer(BaseModelSerializer):
+    user = UserSerializer(read_only=True)
+
     class Meta:
         model = PerfumerProfile
-        fields = ("speciality_family", "crq_license")
+        fields = ("user", "speciality_family", "crq_license")
 
 
 class AdminProfileSerializer(BaseModelSerializer):
+    user = UserSerializer(read_only=True)
+
     class Meta:
         model = AdminProfile
-        fields = ("department",)
+        fields = (
+            "user",
+            "department",
+        )
 
 
 class UserProfileMapping:
@@ -81,7 +109,9 @@ class CustomUserDetailsSerializer(UserDetailsSerializer, UserProfileMapping):
             return None
 
         profile_instance, serializer_cls = entry
-        return serializer_cls(profile_instance).data
+        data = dict(serializer_cls(profile_instance).data)
+        data.pop("user", None)
+        return data
 
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
         attrs = super().validate(attrs)
