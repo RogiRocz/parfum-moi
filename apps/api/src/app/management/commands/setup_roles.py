@@ -6,6 +6,8 @@ from django.contrib.contenttypes.models import ContentType
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
+from app.commom.permissions import AppPermission
+
 
 class Command(BaseCommand):
     help = (
@@ -17,17 +19,8 @@ class Command(BaseCommand):
         user_model = get_user_model()
         content_type = ContentType.objects.get_for_model(user_model)
 
-        permissions_spec: dict[str, str] = {
-            "can_see_catalog": "Pode visualizar o catálogo",
-            "can_manage_supply": "Pode gerenciar insumos",
-            "can_manage_formulas": "Pode gerenciar fórmulas",
-            "can_manage_users": "Pode gerenciar usuários",
-            "can_see_samples": "Pode visualizar amostras",
-            "can_manage_products": "Pode gerenciar produtos",
-        }
-
         perms: dict[str, Permission] = {}
-        for codename, name in permissions_spec.items():
+        for codename, name in AppPermission.choices:
             perm, _ = Permission.objects.get_or_create(
                 content_type=content_type,
                 codename=codename,
@@ -36,13 +29,13 @@ class Command(BaseCommand):
             perms[codename] = perm
 
         groups_permissions: dict[str, list[str]] = {
-            "tester": ["can_see_samples"],
+            "tester": [AppPermission.CAN_SEE_SAMPLES],
             "perfumer": [
-                "can_see_catalog",
-                "can_manage_formulas",
-                "can_manage_supply",
+                AppPermission.CAN_SEE_CATALOG,
+                AppPermission.CAN_MANAGE_FORMULAS,
+                AppPermission.CAN_MANAGE_SUPPLY,
             ],
-            "admin": list(permissions_spec.keys()),
+            "admin": list(AppPermission.values),
         }
 
         for group_name, codenames in groups_permissions.items():

@@ -1,9 +1,19 @@
 from collections.abc import Sequence
 
 from django.contrib.auth.models import PermissionsMixin
+from django.db import models
 from rest_framework.permissions import BasePermission
 from rest_framework.request import Request
 from rest_framework.views import APIView
+
+
+class AppPermission(models.TextChoices):
+    CAN_SEE_CATALOG = "can_see_catalog", "Pode visualizar o catálogo"
+    CAN_MANAGE_SUPPLY = "can_manage_supply", "Pode gerenciar insumos"
+    CAN_MANAGE_FORMULAS = "can_manage_formulas", "Pode gerenciar fórmulas"
+    CAN_MANAGE_USERS = "can_manage_users", "Pode gerenciar usuários"
+    CAN_SEE_SAMPLES = "can_see_samples", "Pode visualizar amostras"
+    CAN_MANAGE_PRODUCTS = "can_manage_products", "Pode gerenciar produtos"
 
 
 class HasAppPermission(BasePermission):
@@ -15,13 +25,22 @@ class HasAppPermission(BasePermission):
             return False
 
         action: str | None = getattr(view, "action", None)
-        action_perms: dict[str, Sequence[str]] = getattr(view, "action_permissions", {})
-
-        codenames: Sequence[str] = (
-            (action_perms.get(action) if action and action in action_perms else None)
-            or getattr(view, "required_permission", None)
-            or self.required_permission
+        action_perms: dict[str, Sequence[AppPermission]] = getattr(
+            view, "action_permissions", {}
         )
+        manager_perms: Sequence[AppPermission] = (
+            getattr(view, "manager_permission", None) or ()
+        )
+
+        if action and action in action_perms:
+            codenames = list(dict.fromkeys([*manager_perms, *action_perms[action]]))
+        else:
+            codenames = (
+                getattr(view, "required_permission", None)
+                or self.required_permission
+                or manager_perms
+            )
+
         if not codenames:
             return True
 
