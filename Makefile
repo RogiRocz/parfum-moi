@@ -35,8 +35,9 @@ ps:
 	docker compose ps
 
 watch:
-	docker compose up -d --watch
+	docker compose up -d
 	@echo "API: http://localhost:8000  |  Frontend: http://localhost:8080"
+	docker compose watch
 
 # --- Atalhos do UV (Backend) ---
 uv-init:
