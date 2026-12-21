@@ -17,6 +17,7 @@ dependencies = [
     { name = "django-filter" },
     { name = "djangorestframework" },
     { name = "djangorestframework-simplejwt" },
+    { name = "drf-nested-routers" },
     { name = "drf-spectacular" },
     { name = "markdown" },
     { name = "psycopg", extra = ["binary"] },
@@ -46,6 +47,7 @@ requires-dist = [
     { name = "django-filter", specifier = ">=26.2" },
     { name = "djangorestframework", specifier = ">=3.18.3" },
     { name = "djangorestframework-simplejwt", specifier = ">=5.5.1" },
+    { name = "drf-nested-routers", specifier = ">=0.96.0" },
     { name = "drf-spectacular", specifier = ">=0.30.0" },
     { name = "markdown", specifier = ">=3.11.4" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.3.10" },
@@ -437,6 +439,19 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/e5/9c/4b03ddfad674f1af89fed3d17638fd6e5893c2e5d33871689a135cbef5e3/djangorestframework_stubs-3.18.2.tar.gz", hash = "sha256:a8e009eee5e7c78c0a0a28cc69875bd1a44bde5499de085e52461479dc9522b1", size = 37849, upload-time = "2026-11-02T23:46:17.881Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/fe/0c/8778cb6fdc650867ecef1b2e5fbc6004906d37cb7bd4a781bf25f503f57d/djangorestframework_stubs-3.18.2-py3-none-any.whl", hash = "sha256:fb4bffc3037063535390fd2cfde11f81c182e05949220d4742ffc0485218972c", size = 58013, upload-time = "2026-11-02T23:46:16.487Z" },
+]
+
+[[package]]
+name = "drf-nested-routers"
+version = "0.96.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "django" },
+    { name = "djangorestframework" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/34/e3/088ddebd17ad53156a8b42c58041708e7728d0fd8ca9a73f2a43b4522d6c/drf_nested_routers-0.96.0.tar.gz", hash = "sha256:61ad8dccc2247a336696901d04d1097bdd07f591d48c3a9f078e99511c8db6ea", size = 22750, upload-time = "2026-11-19T16:59:44.658Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/33/f5/cc146f8e1f43782733186fb1a3758f174d2c3de2986beea18cce83750ce1/drf_nested_routers-0.96.0-py3-none-any.whl", hash = "sha256:ef28fef2d84d875ba74649c2292b3e327e5ad1b2db5d3449f657df5111d8a6c9", size = 21044, upload-time = "2026-11-19T16:59:42.831Z" },
 ]
 
 [[package]]

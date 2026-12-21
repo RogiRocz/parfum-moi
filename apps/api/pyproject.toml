@@ -11,6 +11,7 @@ dependencies = [
     "django-filter>=26.2",
     "djangorestframework>=3.18.3",
     "djangorestframework-simplejwt>=5.5.1",
+    "drf-nested-routers>=0.96.0",
     "drf-spectacular>=0.30.0",
     "markdown>=3.11.4",
     "psycopg[binary]>=3.3.10",
