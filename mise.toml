@@ -1,0 +1,205 @@
+# parfum-moi — ambiente one-setup com mise
+#
+#   mise run setup   # instala ferramentas, cria .env, instala deps e migra o banco
+#   mise run dev     # API (Django) + Web (Vue) juntos, sem Docker, usando SQLite
+#   mise tasks       # lista todas as tarefas
+#
+# Tudo que o projeto precisa (uv, bun, node, sops, age) é instalado pelo próprio
+# mise, por usuário, sem mexer no sistema. O Python é gerenciado pelo uv a partir
+# de apps/api/.python-version. Docker é opcional (tarefas `docker:*`).
+
+[settings]
+# Grava as versões exatas + checksums em mise.lock (gere com `mise lock` e commite).
+lockfile = true
+
+[tools]
+uv = "0.13"       # pyproject usa uv_build>=0.13,<0.14
+bun = "latest"    # gerenciador/runner do frontend (bun.lock)
+node = "24"       # engines do web: ^22.18 || >=24.12 (vite/playwright esperam um node real)
+sops = "3.13"     # descriptografa .env.enc
+age = "latest"    # age-keygen, para gerar sua chave de quem descriptografa o .env.enc
+
+[env]
+# O .env da raiz é lido por mise, docker compose e pelos scripts. Fica no .gitignore;
+# o que vai pro git é o .env.enc (SOPS). Crie com `mise run env:init`.
+_.file = { path = ".env", redact = true }
+
+# Modo local = SQLite (o settings.py cai pro SQLite quando POSTGRES_HOST não existe).
+# O .env pode trazer POSTGRES_HOST=postgres (hostname do compose), então desligamos aqui.
+# No modo Docker o próprio docker-compose.yml define POSTGRES_HOST.
+POSTGRES_HOST = false
+
+VITE_API_URL = "http://localhost:{{ env.API_HOST_PORT | default(value='8000') }}"
+PYTHONUTF8 = "1"
+
+# ───────────────────────── Setup ─────────────────────────
+
+[tasks.setup]
+description = "Primeira execução: .env, dependências do API e do Web, migrações"
+depends = ["env:init", "db:migrate", "web:install"]
+
+[tasks.dev]
+description = "Sobe API + Web juntos (sem Docker, SQLite)"
+depends = ["api:dev", "web:dev"]
+
+[tasks.test]
+description = "Testes do API e do Web"
+depends = ["api:test", "web:test"]
+
+[tasks.lint]
+description = "Lint do API e do Web"
+depends = ["api:lint", "web:lint"]
+
+# ───────────────────────── .env / SOPS ─────────────────────────
+
+[tasks."env:init"]
+description = "Cria o .env: descriptografa .env.enc se você tem a chave age; senão copia .env.example"
+run = "bun scripts/dev.ts env-init"
+
+[tasks."env:decrypt"]
+description = "Sobrescreve o .env com o conteúdo de .env.enc (exige sua chave age)"
+run = "bun scripts/dev.ts env-decrypt"
+
+[tasks."env:encrypt"]
+description = "Criptografa o .env para .env.enc (commite o .env.enc, nunca o .env)"
+run = "bun scripts/dev.ts env-encrypt"
+
+# ───────────────────────── API (Django) ─────────────────────────
+
+[tasks."api:install"]
+description = "uv sync (baixa o Python do .python-version se precisar)"
+dir = "apps/api"
+run = "uv sync"
+
+[tasks."api:dev"]
+description = "Django runserver (padrão: http://localhost:8000)"
+depends = ["db:migrate"]
+dir = "apps/api"
+run = "uv run python src/manage.py runserver {{ env.API_HOST_PORT | default(value='8000') }}"
+
+[tasks."api:manage"]
+description = "manage.py: mise run api:manage -- createsuperuser"
+depends = ["api:install"]
+dir = "apps/api"
+run = "uv run python src/manage.py"
+
+[tasks."api:uv"]
+description = "uv no apps/api: mise run api:uv -- add <pacote>"
+dir = "apps/api"
+run = "uv"
+
+[tasks."api:test"]
+description = "pytest"
+depends = ["api:install"]
+dir = "apps/api"
+env = { PYTHONPATH = "src", DJANGO_SETTINGS_MODULE = "app.config.settings" }
+run = "uv run pytest"
+
+[tasks."api:lint"]
+description = "ruff check"
+depends = ["api:install"]
+dir = "apps/api"
+run = "uv run ruff check ."
+
+[tasks."api:format"]
+description = "ruff format"
+depends = ["api:install"]
+dir = "apps/api"
+run = "uv run ruff format ."
+
+[tasks."api:typecheck"]
+description = "mypy"
+depends = ["api:install"]
+dir = "apps/api"
+env = { PYTHONPATH = "src", DJANGO_SETTINGS_MODULE = "app.config.settings" }
+run = "uv run mypy src"
+
+# ───────────────────────── Banco ─────────────────────────
+
+[tasks."db:migrate"]
+description = "migrate"
+depends = ["api:install"]
+dir = "apps/api"
+run = "uv run python src/manage.py migrate --noinput"
+
+[tasks."db:makemigrations"]
+description = "makemigrations: mise run db:makemigrations -- <app>"
+depends = ["api:install"]
+dir = "apps/api"
+run = "uv run python src/manage.py makemigrations"
+
+[tasks."db:roles"]
+description = "Cria grupos e permissões (setup_roles)"
+depends = ["db:migrate"]
+dir = "apps/api"
+run = "uv run python src/manage.py setup_roles"
+
+[tasks."db:reset"]
+description = "Apaga o SQLite local (db.sqlite3). Não mexe no Postgres do Docker"
+run = "bun scripts/dev.ts db-reset"
+
+# ───────────────────────── Web (Vue + Bun) ─────────────────────────
+
+[tasks."web:install"]
+description = "bun install"
+dir = "apps/web"
+run = "bun install"
+
+[tasks."web:dev"]
+description = "Vite dev server (padrão: http://localhost:8080)"
+depends = ["web:install"]
+dir = "apps/web"
+run = "bun run dev --host localhost --port {{ env.WEB_HOST_PORT | default(value='8080') }}"
+
+[tasks."web:bun"]
+description = "bun no apps/web: mise run web:bun -- add <pacote>"
+dir = "apps/web"
+run = "bun"
+
+[tasks."web:build"]
+description = "type-check + build de produção"
+depends = ["web:install"]
+dir = "apps/web"
+run = "bun run build"
+
+[tasks."web:test"]
+description = "vitest (uma execução)"
+depends = ["web:install"]
+dir = "apps/web"
+run = "bun run test:unit --run"
+
+[tasks."web:lint"]
+description = "oxlint + eslint (com --fix)"
+depends = ["web:install"]
+dir = "apps/web"
+run = "bun run lint"
+
+# ───────────────────────── Docker (opcional) ─────────────────────────
+# Único item que o mise não consegue instalar: exige Docker já instalado.
+# Sobe Postgres 17 + API + Web em containers, como no docker-compose.yml.
+
+[tasks."docker:up"]
+description = "Sobe a stack completa (Postgres + API + Web) via docker compose"
+depends = ["env:init"]
+run = "bun scripts/dev.ts compose-up"
+
+[tasks."docker:watch"]
+description = "docker compose watch (reinicia ao mudar lockfiles/.env)"
+depends = ["docker:up"]
+run = "bun scripts/dev.ts compose watch"
+
+[tasks."docker:down"]
+description = "docker compose down"
+run = "bun scripts/dev.ts compose down"
+
+[tasks."docker:logs"]
+description = "docker compose logs -f"
+run = "bun scripts/dev.ts compose logs -f"
+
+[tasks."docker:ps"]
+description = "docker compose ps"
+run = "bun scripts/dev.ts compose ps"
+
+[tasks."docker:compose"]
+description = "Qualquer comando do compose: mise run docker:compose -- exec backend bash"
+run = "bun scripts/dev.ts compose"

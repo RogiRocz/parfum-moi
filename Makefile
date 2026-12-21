@@ -1,103 +1,72 @@
-.PHONY: up init watch down restart logs ps uv uv-init uv-add uv-add-dev uv-rm uv-sync manage migrate makemigrations seed seed-local test bun bun-init bun-add sh-back sh-front sh-db
+# Atalhos OPCIONAIS: a fonte da verdade é o mise.toml. Tudo aqui só delega ao mise
+# (`mise tasks` lista as tarefas). Sem `make` instalado, use `mise run <tarefa>`.
+#
+# Argumentos extras viram argumentos do comando: make manage createsuperuser
 
-USER_ID := $(shell id -u):$(shell id -g)
+MISE ?= $(if $(wildcard bin/mise),./bin/mise,mise)
+ARGS  = $(filter-out $@,$(MAKECMDGOALS))
 
-# Atalhos de configuração do usuário
-EXEC_BACK = docker compose exec --user $(USER_ID) -e UV_CACHE_DIR=/tmp/uv-cache backend
-RUN_BACK  = docker compose run --rm --no-deps --user $(USER_ID) -e UV_CACHE_DIR=/tmp/uv-cache backend
-EXEC_FRONT = docker compose exec --user $(USER_ID) -e BUN_INSTALL_CACHE_DIR=/tmp/bun-cache frontend
-RUN_FRONT  = docker compose run --rm --no-deps --user $(USER_ID) -e BUN_INSTALL_CACHE_DIR=/tmp/bun-cache frontend
+.DEFAULT_GOAL := help
+.PHONY: help setup dev test lint build migrate makemigrations roles manage uv bun \
+        up watch down restart logs ps sh-back sh-front sh-db
 
-# Captura argumentos extras passados após o comando (ex: make uv-add fastapi)
-ARGS = $(filter-out $@,$(MAKECMDGOALS))
+help:
+	@$(MISE) tasks
 
-# --- Orquestração Docker Compose ---
-init:
-	docker compose run --rm --no-deps --user root backend mkdir -p /app/.venv /tmp/uv-cache && \
-	docker compose run --rm --no-deps --user root backend chown -R $(USER_ID) /app/.venv /tmp/uv-cache
-	docker compose run --rm --no-deps --user root frontend mkdir -p /app/node_modules && \
-	docker compose run --rm --no-deps --user root frontend chown -R $(USER_ID) /app/node_modules
+# --- Sem Docker (SQLite) ---
+setup dev test lint:
+	@$(MISE) run $@
 
-up:
-	docker compose up -d
-	@echo "API: http://localhost:8000  |  Frontend: http://localhost:8080"
-
-down:
-	docker compose down
-
-restart:
-	docker compose restart
-
-logs:
-	docker compose logs -f
-
-ps:
-	docker compose ps
-
-watch:
-	docker compose up -d
-	@echo "API: http://localhost:8000  |  Frontend: http://localhost:8080"
-	docker compose watch
-
-# --- Atalhos do UV (Backend) ---
-uv-init:
-	$(RUN_BACK) uv init $(ARGS)
-
-uv-add:
-	$(RUN_BACK) uv add $(ARGS)
-
-uv-add-dev:
-	$(RUN_BACK) uv add --dev $(ARGS)
-
-uv-rm:
-	$(RUN_BACK) uv remove $(ARGS)
-
-uv-sync:
-	$(RUN_BACK) uv sync
-
-# Passa qualquer subcomando direto para o uv (Ex: make uv run pytest)
-uv:
-	$(RUN_BACK) uv $(ARGS)
-
-# --- Atalhos do Django (Backend) ---
-# Ex: make manage createsuperuser  ou  make manage startapp users
-manage:
-	$(EXEC_BACK) uv run python src/manage.py $(ARGS)
+build:
+	@$(MISE) run web:build
 
 migrate:
-	$(EXEC_BACK) uv run python src/manage.py migrate
+	@$(MISE) run db:migrate
 
 makemigrations:
-	$(EXEC_BACK) uv run python src/manage.py makemigrations $(ARGS)
+	@$(MISE) run db:makemigrations -- $(ARGS)
 
-seed:
-	$(EXEC_BACK) uv run python src/manage.py seed
+roles:
+	@$(MISE) run db:roles
 
-seed-local:
-	cd apps/api && uv run python src/manage.py migrate && uv run python src/manage.py seed
+# Ex: make manage createsuperuser
+manage:
+	@$(MISE) run api:manage -- $(ARGS)
 
-test:
-	$(RUN_BACK) uv run pytest $(ARGS)
-
-# --- Atalhos do Bun (Frontend) ---
-bun-init:
-	$(RUN_FRONT) bun init $(ARGS)
-
-bun-add:
-	$(RUN_FRONT) bun add $(ARGS)
+# Ex: make uv add requests   |   make bun add pinia
+uv:
+	@$(MISE) run api:uv -- $(ARGS)
 
 bun:
-	$(EXEC_FRONT) bun $(ARGS)
+	@$(MISE) run web:bun -- $(ARGS)
 
-# --- Acesso rápido aos terminais (como root para inspeção/sistema) ---
+# --- Docker (opcional: Postgres + API + Web em containers) ---
+up:
+	@$(MISE) run docker:up
+
+watch:
+	@$(MISE) run docker:watch
+
+down:
+	@$(MISE) run docker:down
+
+restart:
+	@$(MISE) run docker:compose -- restart
+
+logs:
+	@$(MISE) run docker:logs
+
+ps:
+	@$(MISE) run docker:ps
+
 sh-back:
-	docker compose exec backend bash
+	@$(MISE) run docker:compose -- exec backend bash
 
 sh-front:
-	docker compose exec frontend sh
+	@$(MISE) run docker:compose -- exec frontend sh
 
 sh-db:
-	docker compose exec postgres psql -U $${POSTGRES_USER} -d $${POSTGRES_DB}
+	@$(MISE) run docker:compose -- exec postgres sh -c 'psql -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"'
 
 # Evita que o Make reclame dos argumentos extras como alvos inexistentes
 %:

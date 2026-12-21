@@ -1,1 +1,10 @@
+# Segredos: o .env em texto claro nunca vai pro git; o .env.enc (SOPS) vai.
 .env
+.env.*
+!.env.example
+!.env.enc
+
+# mise
+mise.local.toml
+mise.*.local.toml
+.mise/
