@@ -1,7 +1,7 @@
 from typing import Any, ClassVar
 
 from dj_rest_auth.registration.serializers import RegisterSerializer
-from dj_rest_auth.serializers import UserDetailsSerializer
+from dj_rest_auth.serializers import LoginSerializer, UserDetailsSerializer
 from django.db import transaction
 from rest_framework import serializers
 
@@ -200,3 +200,7 @@ class CustomRegisterSerializer(RegisterSerializer, UserProfileMapping):
             **self.validated_data["validated_profile"],
         )
         return user
+
+
+class CustomLoginSerializer(LoginSerializer):
+    username = None

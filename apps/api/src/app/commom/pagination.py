@@ -10,7 +10,7 @@ from app.models.commom.queryset_pagination import BasePaginableQuerySet
 
 
 class DefaultMetaPagination(PageNumberPagination):
-    page_size = 20
+    page_size = 10
     page_size_query_param = "items_per_page"
     max_page_size = 100
 
@@ -45,6 +45,17 @@ class DefaultMetaPagination(PageNumberPagination):
             }
         )
 
+    def get_schema_operation_parameters(self, view):
+        parameters = super().get_schema_operation_parameters(view)
+
+        for param in parameters:
+            if param["name"] == self.page_query_param:
+                param["schema"]["default"] = 1
+            elif param["name"] == self.page_size_query_param:
+                param["schema"]["default"] = self.page_size
+
+        return parameters
+
     def get_paginated_response_schema(self, schema):
         return {
             "type": "object",
@@ -73,7 +84,7 @@ class DefaultMetaPagination(PageNumberPagination):
                         },
                         "items_per_page": {
                             "type": "integer",
-                            "example": 20,
+                            "example": 10,
                             "description": "Quantidade de itens retornados por página.",
                         },
                         "page": {

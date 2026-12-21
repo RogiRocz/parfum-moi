@@ -110,7 +110,7 @@ REST_FRAMEWORK = {
     ],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_PAGINATION_CLASS": "app.commom.pagination.DefaultMetaPagination",
-    "PAGE_SIZE": 20,
+    "PAGE_SIZE": 10,
 }
 
 # Configuração do django-allauth
@@ -130,6 +130,7 @@ REST_AUTH = {
     "TOKEN_MODEL": None,
     "USER_DETAILS_SERIALIZER": "app.serializers.auth.CustomUserDetailsSerializer",
     "REGISTER_SERIALIZER": "app.serializers.auth.CustomRegisterSerializer",
+    "LOGIN_SERIALIZER": "app.serializers.auth.CustomLoginSerializer",
 }
 
 SIMPLE_JWT = {
