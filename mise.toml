@@ -79,7 +79,7 @@ run = "uv run python src/manage.py runserver {{ env.API_HOST_PORT | default(valu
 
 [tasks."api:manage"]
 description = "manage.py: mise run api:manage -- createsuperuser"
-depends = ["api:install"]
+depends = ["api:install", "pg:ensure"]
 dir = "apps/api"
 run = "uv run python src/manage.py"
 
@@ -89,8 +89,8 @@ dir = "apps/api"
 run = "uv"
 
 [tasks."api:test"]
-description = "pytest"
-depends = ["api:install"]
+description = "pytest (com `mise -E pg`, roda contra o Postgres local)"
+depends = ["api:install", "pg:ensure"]
 dir = "apps/api"
 env = { PYTHONPATH = "src", DJANGO_SETTINGS_MODULE = "app.config.settings" }
 run = "uv run pytest"
@@ -118,7 +118,7 @@ run = "uv run mypy src"
 
 [tasks."db:migrate"]
 description = "migrate"
-depends = ["api:install"]
+depends = ["api:install", "pg:ensure"]
 dir = "apps/api"
 run = "uv run python src/manage.py migrate --noinput"
 
@@ -137,6 +137,37 @@ run = "uv run python src/manage.py setup_roles"
 [tasks."db:reset"]
 description = "Apaga o SQLite local (db.sqlite3). Não mexe no Postgres do Docker"
 run = "bun scripts/dev.ts db-reset"
+
+# ───────────────────────── Postgres local (perfil `pg`, sem Docker) ─────────────────────────
+# Use `mise -E pg run <tarefa>` (ou MISE_ENV=pg). O perfil está em mise.pg.toml: instala o
+# Postgres 17 via mise, aponta o Django para ele e sobe com configuração de pouca RAM.
+# Sem o perfil, `pg:ensure` não faz nada e o Django usa SQLite.
+
+[tasks."pg:ensure"]
+description = "Sobe o Postgres local só se POSTGRES_HOST apontar para esta máquina (usado como dependência)"
+run = "bun scripts/dev.ts pg-ensure"
+
+[tasks."pg:start"]
+description = "Inicializa (se preciso) e sobe o Postgres local; cria o banco"
+run = "bun scripts/dev.ts pg-start"
+
+[tasks."pg:stop"]
+description = "Para o Postgres local"
+run = "bun scripts/dev.ts pg-stop"
+
+[tasks."pg:status"]
+description = "Mostra se o Postgres local está rodando"
+run = "bun scripts/dev.ts pg-status"
+
+[tasks."pg:psql"]
+description = "Abre o psql no banco local"
+depends = ["pg:start"]
+raw = true  # repassa o terminal (stdin) ao psql
+run = "bun scripts/dev.ts pg-psql"
+
+[tasks."pg:reset"]
+description = "APAGA todos os dados do Postgres local (.data/postgres)"
+run = "bun scripts/dev.ts pg-reset"
 
 # ───────────────────────── Web (Vue + Bun) ─────────────────────────
 

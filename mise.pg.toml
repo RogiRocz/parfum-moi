@@ -1,0 +1,12 @@
+# Perfil `pg`: Postgres de verdade, nativo (sem Docker), para desenvolvimento.
+#   mise -E pg run setup
+#   mise -E pg run dev
+# Para usar sempre, crie um .miserc.toml (no .gitignore) com:  env = ["pg"]
+
+[tools]
+# Binários oficiais do Postgres (conda-forge), com todos os módulos contrib
+# (pg_trgm, unaccent, citext, hstore, pgcrypto, uuid-ossp...). Instalado só neste perfil.
+"conda:postgresql" = "17"
+
+[env]
+POSTGRES_HOST = "127.0.0.1"

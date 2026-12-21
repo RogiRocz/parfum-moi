@@ -47,6 +47,24 @@ do sops); senão usa o `.env.example` com valores de desenvolvimento.
 - `mise run env:encrypt` — `.env` → `.env.enc` (depois commite)
 - Dar acesso a outra pessoa: adicione a chave pública dela em `.sops.yaml` e rode `sops updatekeys .env.enc`
 
+## Postgres local sem Docker (perfil `pg`)
+
+Para desenvolver contra um Postgres de verdade (pouca RAM, sem Docker/VM), use o perfil `pg`. O mise instala o
+Postgres 17 (conda-forge, com os módulos contrib: `pg_trgm`, `unaccent`, `citext`, `hstore`, `pgcrypto`...) e o
+sobe com configuração enxuta (`shared_buffers=32MB`, `max_connections=20`), só em `127.0.0.1`.
+
+```sh
+mise -E pg run setup      # instala o Postgres, cria o cluster em .data/postgres e o banco, migra
+mise -E pg run dev        # sobe o Postgres automaticamente e depois API + Web
+mise -E pg run pg:psql    # console SQL
+mise -E pg run pg:stop    # para o Postgres (ele continua rodando após o dev)
+mise -E pg run pg:reset   # apaga os dados locais
+```
+
+Usuário, senha e banco vêm do `.env` (`POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `POSTGRES_PORT`); se mudar
+a senha depois de criado o cluster, rode `pg:reset`. Para usar o perfil sempre, crie `.miserc.toml` com `env = ["pg"]`.
+Extensões que não são do contrib (PostGIS, pgvector) não vêm nesse pacote.
+
 ## Docker (opcional)
 
 Único item que o mise não instala. Com Docker presente, sobe Postgres 17 + API + Web em containers:

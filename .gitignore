@@ -8,3 +8,7 @@
 mise.local.toml
 mise.*.local.toml
 .mise/
+
+# Postgres local do perfil pg (dados e log)
+.data/
+.miserc.toml
