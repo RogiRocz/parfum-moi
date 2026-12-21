@@ -31,8 +31,8 @@ class HasAppPermission(BasePermission):
         action_perms: dict[str, Sequence[AppPermission]] = getattr(
             view, "action_permissions", {}
         )
-        manager_perms: Sequence[AppPermission] = (
-            getattr(view, "manager_permission", None) or ()
+        manager_perms: dict[str, Sequence[AppPermission]] = (
+            getattr(view, "action_permissions", None) or {}
         )
 
         if action and action in action_perms:

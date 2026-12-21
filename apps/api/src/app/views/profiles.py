@@ -11,7 +11,7 @@ from app.views.commom.base import BaseModelViewSet
 class BaseProfileViewSet(BaseModelViewSet):
     owner_field = "user"
     manager_permission = [AppPermission.CAN_MANAGE_USERS]
-    action_permissions = None
+    action_permissions = {}
 
 
 class TesterProfileViewSet(BaseProfileViewSet):
