@@ -6,4 +6,4 @@ class SupplySerializer(BaseModelSerializer):
     class Meta:
         model = Supplier
         
-        exclude = FIELDS_TO_IGNORE
+        fields = '__all__'
