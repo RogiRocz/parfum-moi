@@ -35,8 +35,8 @@ PYTHONUTF8 = "1"
 # ───────────────────────── Setup ─────────────────────────
 
 [tasks.setup]
-description = "Primeira execução: .env, dependências do API e do Web, migrações"
-depends = ["env:init", "db:migrate", "web:install"]
+description = "Primeira execução: .env, dependências do API e do Web, migrações, roles e seed"
+depends = ["env:init", "db:bootstrap", "web:install"]
 
 [tasks.dev]
 description = "Sobe API + Web juntos (sem Docker, SQLite)"
@@ -133,6 +133,12 @@ description = "Cria grupos e permissões (setup_roles)"
 depends = ["db:migrate"]
 dir = "apps/api"
 run = "uv run python src/manage.py setup_roles"
+
+[tasks."db:bootstrap"]
+description = "Primeira utilização: roles + seed (seed só se o banco estiver vazio)"
+depends = ["db:migrate"]
+dir = "apps/api"
+run = "uv run python src/manage.py bootstrap"
 
 [tasks."db:reset"]
 description = "Apaga o SQLite local (db.sqlite3). Não mexe no Postgres do Docker"

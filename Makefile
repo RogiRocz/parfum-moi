@@ -7,7 +7,7 @@ MISE ?= $(if $(wildcard bin/mise),./bin/mise,mise)
 ARGS  = $(filter-out $@,$(MAKECMDGOALS))
 
 .DEFAULT_GOAL := help
-.PHONY: help setup dev test lint build migrate makemigrations roles manage uv bun \
+.PHONY: help setup dev test lint build migrate makemigrations roles bootstrap manage uv bun \
         up watch down restart logs ps sh-back sh-front sh-db
 
 help:
@@ -28,6 +28,9 @@ makemigrations:
 
 roles:
 	@$(MISE) run db:roles
+
+bootstrap:
+	@$(MISE) run db:bootstrap
 
 # Ex: make manage createsuperuser
 manage:
