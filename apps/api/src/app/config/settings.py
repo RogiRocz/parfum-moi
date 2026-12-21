@@ -141,9 +141,14 @@ SIMPLE_JWT = {
 }
 
 SPECTACULAR_SETTINGS = {
-    "TITLE": "API",
-    "DESCRIPTION": "API documentation",
+    "TITLE": "API - Parfum'moi",
+    "DESCRIPTION": "Documentação da API do projeto parfum'moi",
     "VERSION": "0.1.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "COMPONENT_SPLIT_REQUEST": True,
+    "SWAGGER_UI_SETTINGS": {
+        "persistAuthorization": True,  # mantém o cadeado salvo ao dar F5
+    },
 }
 
 CORS_ALLOWED_ORIGINS = env_list(
