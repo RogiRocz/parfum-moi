@@ -64,6 +64,7 @@ INSTALLED_APPS = [
     "allauth.account",
     "allauth.socialaccount",
     "dj_rest_auth.registration",
+    "django_q",
     "app",
 ]
 
@@ -99,6 +100,13 @@ TEMPLATES = [
 
 SITE_ID = 1
 
+Q_CLUSTER = {
+    "name": "perfumery_q",
+    "workers": 2,
+    "timeout": 60,
+    "retry": 90,
+    "orm": "default",  # usa o próprio banco de dados do Django
+}
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
