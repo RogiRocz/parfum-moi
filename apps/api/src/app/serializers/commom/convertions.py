@@ -58,7 +58,7 @@ class LiquidToMg(BaseUnitConverter):
         else:
             converted = self.value * factor * self.density
 
-        return converted * 1000
+        return converted
 
 
 class GasToMg(BaseUnitConverter):

@@ -35,8 +35,8 @@ class UserFactory(DjangoModelFactory):
     last_name = Faker("last_name")
     email = Faker("email")
     role = FuzzyChoice(UserRole.values)
-    is_active = True
-    is_staff = False
+    is_active = Faker('boolean', chance_of_getting_true=100)
+    is_staff = Faker('boolean', chance_of_getting_true=0)
     password = PostGenerationMethodCall("set_password", "password123")
 
 

@@ -1,6 +1,14 @@
-from app.commom.permissions import AppPermission
+from rest_framework import status
+from rest_framework.decorators import action
+from rest_framework.response import Response
+
+from app.commom.permissions import AppPermission, IsAdminRole
 from app.models.formula import Formula, FormulaIngredient
-from app.serializers.formula import FormulaIngredientSerializer, FormulaSerializer
+from app.serializers.formula import (
+    FormulaIngredientSerializer,
+    FormulaSerializer,
+    ensure_formula_unlocked,
+)
 from app.views.commom.base import BaseModelViewSet
 
 
@@ -8,6 +16,32 @@ class FormulaViewSet(BaseModelViewSet):
     queryset = Formula.objects.all()
     serializer_class = FormulaSerializer
     manager_permission = [AppPermission.CAN_MANAGE_FORMULAS]
+
+    def perform_create(self, serializer) -> None:
+        serializer.save(creator=self.request.user)
+        return super().perform_create(serializer)
+
+    @action(
+        detail=True,
+        methods=["post"],
+        url_path="archive",
+        permission_classes=[IsAdminRole],
+    )
+    def archive(self, request):
+        formula = self.get_object()
+        reason = request.data.get("reason")
+
+        serializer = FormulaSerializer(
+            instance=formula,
+            context=self.get_serializer_context(),
+        )
+        archived_formula = serializer.archived(reason=reason)
+
+        output_serializer = FormulaSerializer(
+            instance=archived_formula,
+            context=self.get_serializer_context(),
+        )
+        return Response(output_serializer.data, status=status.HTTP_200_OK)
 
 
 class FormulaIngredientViewSet(BaseModelViewSet):
@@ -31,3 +65,7 @@ class FormulaIngredientViewSet(BaseModelViewSet):
             serializer.save(formula_id=formula_pk)
         else:
             serializer.save()
+
+    def perform_destroy(self, instance):
+        ensure_formula_unlocked(instance.formula)
+        super().perform_destroy(instance)

@@ -29,7 +29,7 @@ class PerfumerProfile(BaseModel):
     )
 
     speciality_family = ShortCharField()
-    crq_license = ShortCharField()
+    crq_license = ShortCharField(unique=True)
 
     class Meta(BaseModel.Meta):
         verbose_name = "Perfil de Perfumista"

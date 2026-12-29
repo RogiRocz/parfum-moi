@@ -5,7 +5,7 @@ from factory.django import DjangoModelFactory
 from factory.faker import Faker
 from factory.fuzzy import FuzzyChoice
 
-from app.models.commom.choices import SkinReaction, TimeElapsedHours
+from app.models.commom.choices import ReasonsSample, SkinReaction, TimeElapsedHours
 from app.models.factories.formula_factory import FormulaFactory
 from app.models.factories.user_factory import TesterUserFactory
 from app.models.sample import Sample, SensoryEvaluation
@@ -30,11 +30,11 @@ class SampleFactory(DjangoModelFactory):
 
     blind_code = Faker("bothify", text="CODE - ?#?#?#?")
     formula = SubFactory(FormulaFactory)
-    batch_volume_ml = Faker("random_element", elements=(10, 20, 30, 50, 100))
-    is_testing = Faker("boolean", chance_of_getting_true=70)
+    batch_volume_ml = Faker("random_element", elements=(30, 50, 100, 200))
+    is_testing = Faker("boolean", chance_of_getting_true=100)
     closed_reason = Maybe(
         decider=is_testing,
-        yes_declaration=Faker("sentence", nb_words=10),  # type: ignore[arg-type]
+        yes_declaration=FuzzyChoice(ReasonsSample.values),  # type: ignore[arg-type]
         no_declaration="",  # type: ignore[arg-type]
     )
     closed_at = Maybe(

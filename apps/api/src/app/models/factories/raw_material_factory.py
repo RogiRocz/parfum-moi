@@ -18,7 +18,6 @@ class RawMaterialFactory(DjangoModelFactory):
     class Meta:
         model = RawMaterial
 
-    internal_code = Faker("bothify", text="RM-#####")
     name = Faker("word")
     cas_number = Faker("bothify", text="##-##-#")
     supplier = SubFactory(SupplierFactory)
