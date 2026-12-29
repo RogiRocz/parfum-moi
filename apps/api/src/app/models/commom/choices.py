@@ -89,9 +89,15 @@ class AttributeIngredient(models.TextChoices):
 
 class ReasonsSample(models.TextChoices):
     IRRITATION_ALERT = "irritation_alert", "Alerta de Irritação"
-    MANUAL = "manual", "Manual"
+    MANUAL = "manual", "Fórmula fechada manualmente"
     FORMULA_ARCHIVED = "formula_archived", "Fórmula Arquivada"
     PRODUCT_APPROVE = "product_approve", "Produto Aprovado"
+    EXPIRED = "expired", "Prazo expirado"
+    COMPLETED = "completed", "Avaliação concluída"
+    APPROVED = "approved", "Fórmula aprovada"
+    REJECTED = "rejected", "Amostra descartada / reprovada"
+    CANCELLED = "cancelled", "Cancelada manualmente"
+    INSUFFICIENT_VOLUME = "insufficient_volume", "Volume insuficiente"
 
 
 class TimeElapsedHours(models.IntegerChoices):

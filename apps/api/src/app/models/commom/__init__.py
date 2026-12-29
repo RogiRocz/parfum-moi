@@ -1,7 +1,4 @@
-from app.models.commom import base
-from app.models.commom import choices
-from app.models.commom import queryset_pagination
-
+from app.models.commom import base, choices, queryset_pagination
 from app.models.commom.base import (
     BaseModel,
     ChoicesField,
