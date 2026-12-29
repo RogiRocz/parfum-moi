@@ -9,6 +9,7 @@ dependencies = [
     "django>=6.1.4",
     "django-cors-headers>=4.9.0",
     "django-filter>=26.2",
+    "django-q2>=1.11.1",
     "djangorestframework>=3.18.3",
     "djangorestframework-simplejwt>=5.5.1",
     "drf-nested-routers>=0.96.0",
@@ -20,8 +21,8 @@ dependencies = [
     "whitenoise>=6.12.0",
 ]
 
-[project.scripts]
-app = "app:main"
+# [project.scripts]
+# app = "app:main"
 
 [build-system]
 requires = ["uv_build>=0.13.15,<0.14.0"]
