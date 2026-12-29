@@ -116,3 +116,38 @@ class ExternalServiceException(BaseAPIException):
     status_code = status.HTTP_503_SERVICE_UNAVAILABLE
     default_code = ErrorCode.EXTERNAL_SERVICE_UNAVAILABLE
     default_detail = ErrorMessage.EXTERNAL_SERVICE_UNAVAILABLE
+
+
+class FormulaLockedException(ForbiddenException):
+    default_code = ErrorCode.FORMULA_LOCKED
+    default_detail = ErrorMessage.FORMULA_LOCKED
+
+
+class FormulaIngredientPercentageException(ValidationException):
+    default_code = ErrorCode.PERCENTAGE_SUM_EXCEEDED
+    default_detail = ErrorMessage.PERCENTAGE_SUM_EXCEEDED
+
+
+class IncompleteFormulaPercentageException(ValidationException):
+    default_code = ErrorCode.INCOMPLETE_FORMULA_PERCENTAGE
+    default_detail = ErrorMessage.INCOMPLETE_FORMULA_PERCENTAGE
+
+
+class ConcentrationMismatchException(BusinessRuleException):
+    default_code = ErrorCode.CONCENTRATION_MISMATCH
+    default_detail = ErrorMessage.CONCENTRATION_MISMATCH
+
+
+class FormulaCannotBeSampleException(ConflictException):
+    default_code = ErrorCode.FORMULA_CANNOT_BE_SAMPLE
+    default_detail = ErrorMessage.FORMULA_CANNOT_BE_SAMPLE
+
+
+class IrritationAlertException(BusinessRuleException):
+    default_code = ErrorCode.IRRITATION_ALERT
+    default_detail = ErrorMessage.IRRITATION_ALERT
+
+
+class DuplicateTimeEvaluationException(ConflictException):
+    default_code = ErrorCode.DUPLICATE_TIME_EVALUATION
+    default_detail = ErrorMessage.DUPLICATE_TIME_EVALUATION

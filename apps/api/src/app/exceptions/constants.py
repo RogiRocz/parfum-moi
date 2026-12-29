@@ -27,6 +27,13 @@ class ErrorCode(StrEnum):
     INVALID_STATE_TRANSITION = "invalid_state_transition"
     BUSINESS_RULE_VIOLATION = "business_rule_violation"
     EXTERNAL_SERVICE_UNAVAILABLE = "external_service_unavailable"
+    FORMULA_LOCKED = "formula_locked"
+    PERCENTAGE_SUM_EXCEEDED = "percentage_sum_exceeded"
+    INCOMPLETE_FORMULA_PERCENTAGE = "incomplete_formula_percentage"
+    CONCENTRATION_MISMATCH = "concentration_mismatch"
+    FORMULA_CANNOT_BE_SAMPLE = "formula_cannot_be_sample"
+    IRRITATION_ALERT = "irritation_alert"
+    DUPLICATE_TIME_EVALUATION = "duplicate_time_evaluation"
 
 
 class ErrorMessage(StrEnum):
@@ -54,3 +61,15 @@ class ErrorMessage(StrEnum):
     EXTERNAL_SERVICE_UNAVAILABLE = (
         "Um serviço externo está temporariamente indisponível."
     )
+    FORMULA_LOCKED = (
+        "Fórmulas em teste, aprovadas ou arquivadas são somente leitura. "
+        "Crie uma nova versão para fazer ajustes."
+    )
+    PERCENTAGE_SUM_EXCEEDED = "A soma das porcentagens ultrapassa o limite permitido."
+    INCOMPLETE_FORMULA_PERCENTAGE = (
+        "A soma das porcentagens está incompleta e não atinge o total necessário."
+    )
+    CONCENTRATION_MISMATCH = "A concentração informada não corresponde ao esperado."
+    FORMULA_CANNOT_BE_SAMPLE = "A fórmula não pode se tornar uma amostra pois seu status não é rascunho ou em testagem."
+    IRRITATION_ALERT = "Amostra com múltiplas avaliações de irritação na pele."
+    DUPLICATE_TIME_EVALUATION = "Já existe uma avaliação registrada para este mesmo horário."
