@@ -1,10 +1,13 @@
 from collections.abc import Sequence
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 from django.contrib.auth.models import PermissionsMixin
 from django.db import models
 from rest_framework.permissions import BasePermission
 from rest_framework.request import Request
+
+from app.models.commom.choices import UserRole
+from app.models.user import BaseUser
 
 if TYPE_CHECKING:
     from rest_framework.views import APIView
@@ -62,3 +65,27 @@ class HasAppPermission(BasePermission):
             required_permission = codenames
 
         return _Permission
+
+
+class IsAdminRole(BasePermission):
+    message = "Apenas administradores podem realizar esta ação."
+
+    def has_permission(self, request, view):
+        user = cast(BaseUser, request.user)
+        return bool(user and user.is_authenticated and user.role == UserRole.ADMIN)
+
+
+class IsPerfumerRole(BasePermission):
+    message = "Apenas perfumistas podem realizar esta ação."
+
+    def has_permission(self, request, view):
+        user = cast(BaseUser, request.user)
+        return bool(user and user.is_authenticated and user.role == UserRole.PERFUMER)
+
+
+class IsTesterRole(BasePermission):
+    message = "Apenas testadores podem realizar esta ação."
+
+    def has_permission(self, request, view):
+        user = cast(BaseUser, request.user)
+        return bool(user and user.is_authenticated and user.role == UserRole.TESTER)
