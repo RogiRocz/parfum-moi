@@ -33,7 +33,6 @@ class Command(BaseCommand):
             "perfumer": [
                 AppPermission.CAN_SEE_CATALOG,
                 AppPermission.CAN_MANAGE_FORMULAS,
-                AppPermission.CAN_MANAGE_SUPPLY,
             ],
             "admin": list(AppPermission.values),
         }

@@ -84,7 +84,7 @@ class Command(BaseCommand):
                     raw_materials, k=min(random.randint(3, 6), len(raw_materials))
                 )
                 formula = FormulaFactory(
-                    creator=perfumer,
+                    creator=perfumer.user,
                     working_title=f"Working in {chosen_materials[0].name}",
                 )
                 formulas.append(formula)
