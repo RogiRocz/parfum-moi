@@ -34,6 +34,8 @@ class ErrorCode(StrEnum):
     FORMULA_CANNOT_BE_SAMPLE = "formula_cannot_be_sample"
     IRRITATION_ALERT = "irritation_alert"
     DUPLICATE_TIME_EVALUATION = "duplicate_time_evaluation"
+    APPROVAL_CRITERIA_NOT_MET = "approval_criteria_not_met"
+    FORMULA_ALREADY_PROMOTED = "formula_already_promoted"
 
 
 class ErrorMessage(StrEnum):
@@ -72,4 +74,8 @@ class ErrorMessage(StrEnum):
     CONCENTRATION_MISMATCH = "A concentração informada não corresponde ao esperado."
     FORMULA_CANNOT_BE_SAMPLE = "A fórmula não pode se tornar uma amostra pois seu status não é rascunho ou em testagem."
     IRRITATION_ALERT = "Amostra com múltiplas avaliações de irritação na pele."
-    DUPLICATE_TIME_EVALUATION = "Já existe uma avaliação registrada para este mesmo horário."
+    DUPLICATE_TIME_EVALUATION = (
+        "Já existe uma avaliação registrada para este mesmo horário."
+    )
+    APPROVAL_CRITERIA_NOT_MET = "Os critérios de aprovação não foram atendidos."
+    FORMULA_ALREADY_PROMOTED = "Esta fórmula já foi promovida anteriormente."

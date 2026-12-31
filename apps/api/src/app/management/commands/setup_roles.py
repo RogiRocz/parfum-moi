@@ -32,7 +32,6 @@ class Command(BaseCommand):
             "tester": [AppPermission.CAN_SEE_SAMPLES],
             "perfumer": [
                 AppPermission.CAN_SEE_CATALOG,
-                AppPermission.CAN_MANAGE_FORMULAS,
             ],
             "admin": list(AppPermission.values),
         }

@@ -151,3 +151,17 @@ class IrritationAlertException(BusinessRuleException):
 class DuplicateTimeEvaluationException(ConflictException):
     default_code = ErrorCode.DUPLICATE_TIME_EVALUATION
     default_detail = ErrorMessage.DUPLICATE_TIME_EVALUATION
+
+
+class FormulaEligibilityException(ForbiddenException):
+    default_code = ErrorCode.APPROVAL_CRITERIA_NOT_MET
+    default_detail = ErrorMessage.APPROVAL_CRITERIA_NOT_MET
+
+
+class FormulaAlreadyPromotedException(ConflictException):
+    default_code = ErrorCode.FORMULA_ALREADY_PROMOTED
+    default_detail = ErrorMessage.FORMULA_ALREADY_PROMOTED
+
+
+class InvalidStatusTransitionException(InvalidStateTransitionException):
+    status_code = status.HTTP_409_CONFLICT
